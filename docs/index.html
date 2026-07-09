@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incident Response — Full-Stack ITSM Tool</title>
+  <meta name="description" content="Full-stack ITSM incident response tool. Manage the complete incident lifecycle with SLA tracking, Slack & Jira integrations, real-time dashboard, and post-mortem generation.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ──────────────────────────────────────────── */
+    :root {
+      --bg:           #F4F6FC;
+      --surface:      #FFFFFF;
+      --surface-2:    #EDF0F9;
+      --border:       #DDE1EF;
+      --border-subtle:#E8ECF5;
+      --text-1:       #0C0E18;
+      --text-2:       #505878;
+      --text-3:       #8890AA;
+      --accent:       #3D6FFF;
+      --accent-dim:   rgba(61,111,255,0.10);
+      --accent-text:  #2A58D8;
+      --p1:           #D93333;
+      --p1-bg:        rgba(217,51,51,0.08);
+      --p1-border:    rgba(217,51,51,0.25);
+      --p2:           #D97020;
+      --p2-bg:        rgba(217,112,32,0.08);
+      --p2-border:    rgba(217,112,32,0.25);
+      --p3:           #B08A00;
+      --p3-bg:        rgba(176,138,0,0.08);
+      --p3-border:    rgba(176,138,0,0.25);
+      --p4:           #3D6FFF;
+      --p4-bg:        rgba(61,111,255,0.08);
+      --p4-border:    rgba(61,111,255,0.25);
+      --code-bg:      #13151F;
+      --code-text:    #C8D0F0;
+      --code-comment: #5A6080;
+      --nav-bg:       rgba(244,246,252,0.85);
+      --shadow:       0 1px 3px rgba(12,14,24,0.06), 0 4px 16px rgba(12,14,24,0.05);
+      --shadow-md:    0 2px 8px rgba(12,14,24,0.08), 0 8px 32px rgba(12,14,24,0.07);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:           #0C0E18;
+        --surface:      #111421;
+        --surface-2:    #171A2A;
+        --border:       #1E2238;
+        --border-subtle:#181B2E;
+        --text-1:       #E8EAF5;
+        --text-2:       #8890B0;
+        --text-3:       #545A78;
+        --accent:       #5080FF;
+        --accent-dim:   rgba(80,128,255,0.12);
+        --accent-text:  #7AA0FF;
+        --p1:           #F05555;
+        --p1-bg:        rgba(240,85,85,0.12);
+        --p1-border:    rgba(240,85,85,0.28);
+        --p2:           #F08040;
+        --p2-bg:        rgba(240,128,64,0.12);
+        --p2-border:    rgba(240,128,64,0.28);
+        --p3:           #E0B030;
+        --p3-bg:        rgba(224,176,48,0.10);
+        --p3-border:    rgba(224,176,48,0.25);
+        --p4:           #5080FF;
+        --p4-bg:        rgba(80,128,255,0.12);
+        --p4-border:    rgba(80,128,255,0.28);
+        --code-bg:      #0A0C15;
+        --code-text:    #C8D0F0;
+        --code-comment: #555B78;
+        --nav-bg:       rgba(12,14,24,0.85);
+        --shadow:       0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+        --shadow-md:    0 2px 8px rgba(0,0,0,0.35), 0 8px 32px rgba(0,0,0,0.25);
+      }
+    }
+
+    :root[data-theme="light"] {
+      --bg:           #F4F6FC;
+      --surface:      #FFFFFF;
+      --surface-2:    #EDF0F9;
+      --border:       #DDE1EF;
+      --border-subtle:#E8ECF5;
+      --text-1:       #0C0E18;
+      --text-2:       #505878;
+      --text-3:       #8890AA;
+      --accent:       #3D6FFF;
+      --accent-dim:   rgba(61,111,255,0.10);
+      --accent-text:  #2A58D8;
+      --p1:           #D93333;
+      --p1-bg:        rgba(217,51,51,0.08);
+      --p1-border:    rgba(217,51,51,0.25);
+      --p2:           #D97020;
+      --p2-bg:        rgba(217,112,32,0.08);
+      --p2-border:    rgba(217,112,32,0.25);
+      --p3:           #B08A00;
+      --p3-bg:        rgba(176,138,0,0.08);
+      --p3-border:    rgba(176,138,0,0.25);
+      --p4:           #3D6FFF;
+      --p4-bg:        rgba(61,111,255,0.08);
+      --p4-border:    rgba(61,111,255,0.25);
+      --code-bg:      #13151F;
+      --code-text:    #C8D0F0;
+      --code-comment: #5A6080;
+      --nav-bg:       rgba(244,246,252,0.85);
+      --shadow:       0 1px 3px rgba(12,14,24,0.06), 0 4px 16px rgba(12,14,24,0.05);
+      --shadow-md:    0 2px 8px rgba(12,14,24,0.08), 0 8px 32px rgba(12,14,24,0.07);
+    }
+
+    :root[data-theme="dark"] {
+      --bg:           #0C0E18;
+      --surface:      #111421;
+      --surface-2:    #171A2A;
+      --border:       #1E2238;
+      --border-subtle:#181B2E;
+      --text-1:       #E8EAF5;
+      --text-2:       #8890B0;
+      --text-3:       #545A78;
+      --accent:       #5080FF;
+      --accent-dim:   rgba(80,128,255,0.12);
+      --accent-text:  #7AA0FF;
+      --p1:           #F05555;
+      --p1-bg:        rgba(240,85,85,0.12);
+      --p1-border:    rgba(240,85,85,0.28);
+      --p2:           #F08040;
+      --p2-bg:        rgba(240,128,64,0.12);
+      --p2-border:    rgba(240,128,64,0.28);
+      --p3:           #E0B030;
+      --p3-bg:        rgba(224,176,48,0.10);
+      --p3-border:    rgba(224,176,48,0.25);
+      --p4:           #5080FF;
+      --p4-bg:        rgba(80,128,255,0.12);
+      --p4-border:    rgba(80,128,255,0.28);
+      --code-bg:      #0A0C15;
+      --code-text:    #C8D0F0;
+      --code-comment: #555B78;
+      --nav-bg:       rgba(12,14,24,0.85);
+      --shadow:       0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+      --shadow-md:    0 2px 8px rgba(0,0,0,0.35), 0 8px 32px rgba(0,0,0,0.25);
+    }
+
+    /* ── Reset & Base ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--text-1);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* ── Layout helpers ──────────────────────────────────── */
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Navigation ──────────────────────────────────────── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      gap: 24px;
+    }
+
+    .nav-wordmark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--text-1);
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-link:hover { color: var(--text-1); background: var(--surface-2); }
+
+    .nav-cta {
+      padding: 6px 14px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    .nav-cta:hover { opacity: 0.88; }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-3);
+      font-size: 15px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .theme-toggle:hover { color: var(--text-1); border-color: var(--text-3); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ── Hero ────────────────────────────────────────────── */
+    .hero {
+      padding: 88px 0 80px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      margin-bottom: 20px;
+    }
+
+    .hero-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero-heading {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(38px, 5vw, 58px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--text-1);
+      text-wrap: balance;
+      margin-bottom: 20px;
+    }
+
+    .hero-heading span {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text-2);
+      max-width: 480px;
+      margin-bottom: 36px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: border-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--text-3); color: var(--text-1); transform: translateY(-1px); }
+
+    /* ── Dashboard Mockup ────────────────────────────────── */
+    .mockup {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mockup-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mockup-metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .mockup-metric-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1;
+      margin-bottom: 4px;
+      color: var(--text-1);
+    }
+    .mockup-metric-value.danger { color: var(--p1); }
+
+    .mockup-metric-label {
+      font-size: 10.5px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    .mockup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.15s;
+    }
+    .mockup-card:hover { box-shadow: var(--shadow-md); }
+
+    .mockup-card-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .mockup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .badge-p1 { background: var(--p1-bg); color: var(--p1); border: 1px solid var(--p1-border); }
+    .badge-p2 { background: var(--p2-bg); color: var(--p2); border: 1px solid var(--p2-border); }
+    .badge-status { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .mockup-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--p1);
+      animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    .mockup-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-1);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .mockup-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mockup-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mockup-timer.urgent { color: var(--p1); }
+    .mockup-timer.ok { color: var(--text-3); }
+
+    .mockup-assignee {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    /* ── Section Shared ──────────────────────────────────── */
+    .section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 12px;
+    }
+
+    .section-heading {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-1);
+      text-wrap: balance;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--text-2);
+      max-width: 540px;
+      line-height: 1.65;
+    }
+
+    /* ── Features ────────────────────────────────────────── */
+    .features-header {
+      margin-bottom: 48px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      padding: 28px 28px 32px;
+      position: relative;
+    }
+
+    .feature-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .icon-p1 { background: var(--p1-bg); color: var(--p1); }
+    .icon-p2 { background: var(--p2-bg); color: var(--p2); }
+    .icon-accent { background: var(--accent-dim); color: var(--accent); }
+    .icon-p3 { background: var(--p3-bg); color: var(--p3); }
+
+    .feature-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15.5px;
+      letter-spacing: -0.01em;
+      color: var(--text-1);
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-2);
+    }
+
+    /* ── Screenshots ─────────────────────────────────────── */
+    .screenshots-header {
+      margin-bottom: 40px;
+    }
+
+    .screenshots-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .screenshot-item {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screenshot-placeholder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screenshot-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .screenshot-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .screenshot-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      color: var(--text-3);
+    }
+
+    .screenshot-label {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-1);
+      margin-bottom: 4px;
+    }
+
+    .screenshot-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .screenshot-caption {
+      font-size: 13.5px;
+      color: var(--text-3);
+      padding-left: 4px;
+    }
+
+    /* ── Quick Start ─────────────────────────────────────── */
+    .quickstart-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .quickstart-text .section-sub {
+      margin-bottom: 24px;
+    }
+
+    .quickstart-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--accent-dim);
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .quickstart-note p {
+      font-size: 13.5px;
+      color: var(--text-2);
+      line-height: 1.55;
+    }
+
+    .quickstart-note strong {
+      color: var(--accent-text);
+    }
+
+    .code-block {
+      background: var(--code-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .code-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .code-dot-red    { background: #FF5F57; }
+    .code-dot-yellow { background: #FFBD2E; }
+    .code-dot-green  { background: #27C93F; }
+
+    .code-body {
+      padding: 20px 24px;
+      overflow-x: auto;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--code-text);
+      display: block;
+      white-space: pre;
+    }
+
+    .code-comment { color: var(--code-comment); }
+    .code-cmd     { color: #C8D0F0; }
+    .code-arg     { color: #A8C8FF; }
+    .code-str     { color: #98D8A0; }
+
+    /* ── Stack ───────────────────────────────────────────── */
+    .stack-section { border-bottom: none; }
+
+    .stack-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 32px;
+    }
+
+    .stack-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .stack-chip:hover { border-color: var(--text-3); color: var(--text-1); }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-wordmark {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    .footer-sep {
+      color: var(--border);
+    }
+
+    .footer-meta {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      transition: color 0.15s;
+    }
+    .footer-link:hover { color: var(--text-1); }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .quickstart-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 60px 0; }
+      .section { padding: 60px 0; }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mockup-metrics {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .nav-links .nav-link:not(.nav-cta) {
+        display: none;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navigation ──────────────────────────────────────── -->
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="nav-wordmark">
+        <span class="nav-dot"></span>
+        Incident Response
+      </a>
+      <div class="nav-links">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#quickstart" class="nav-link">Quick Start</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+          <span id="themeIcon">◐</span>
+        </button>
+        <a href="https://github.com/brianturner005/Incident_Response" target="_blank" rel="noopener" class="nav-link nav-cta">
+          GitHub
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4.5M9.5 2.5V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ── Hero ────────────────────────────────────────────── -->
+    <section class="hero">
+      <div class="container hero-inner">
+
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow-dot"></span>
+            Open-source ITSM tool
+          </div>
+          <h1 class="hero-heading">
+            Incidents under<br>
+            <span>control.</span>
+          </h1>
+          <p class="hero-sub">
+            Full lifecycle management from detection through post-mortem. SLA tracking, Slack &amp; Jira integrations, and a real-time dashboard — built for teams that take uptime seriously.
+          </p>
+          <div class="hero-actions">
+            <a href="https://github.com/brianturner005/Incident_Response" target="_blank" rel="noopener" class="btn-primary">
+              View on GitHub
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 11L11 3M11 3H5.5M11 3V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="#quickstart" class="btn-secondary">
+              Quick Start
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M7 3V11M7 11L4 8M7 11L10 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Live dashboard mockup -->
+        <div class="mockup" aria-hidden="true">
+          <div class="mockup-metrics">
+            <div class="mockup-metric">
+              <div class="mockup-metric-value danger" id="mock-p1-count">1</div>
+              <div class="mockup-metric-label">P1 Open</div>
+            </div>
+            <div class="mockup-metric">
+              <div class="mockup-metric-value">3</div>
+              <div class="mockup-metric-label">Total Open</div>
+            </div>
+            <div class="mockup-metric">
+              <div class="mockup-metric-value danger" id="mock-breach-count">0</div>
+              <div class="mockup-metric-label">SLA Breached</div>
+            </div>
+          </div>
+
+          <div class="mockup-card">
+            <div class="mockup-card-header">
+              <span class="mockup-pulse"></span>
+              <span class="mockup-badge badge-p1">P1</span>
+              <span class="mockup-badge badge-status">Investigating</span>
+            </div>
+            <div class="mockup-title">Payments API returning 500s — checkout flow impacted</div>
+            <div class="mockup-card-footer">
+              <span class="mockup-timer urgent" id="mock-p1-timer">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none" style="flex-shrink:0">
+                  <circle cx="5.5" cy="5.5" r="4.5" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M5.5 3.5V5.5L6.75 6.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                — remaining
+              </span>
+              <span class="mockup-assignee">alice</span>
+            </div>
+          </div>
+
+          <div class="mockup-card">
+            <div class="mockup-card-header">
+              <span class="mockup-badge badge-p2">P2</span>
+              <span class="mockup-badge badge-status">Open</span>
+            </div>
+            <div class="mockup-title">Database connection pool exhausted on prod-db-02</div>
+            <div class="mockup-card-footer">
+              <span class="mockup-timer ok" id="mock-p2-timer">
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none" style="flex-shrink:0">
+                  <circle cx="5.5" cy="5.5" r="4.5" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M5.5 3.5V5.5L6.75 6.75" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                — remaining
+              </span>
+              <span class="mockup-assignee">bob</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Features ────────────────────────────────────────── -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="features-header">
+          <p class="section-label">Capabilities</p>
+          <h2 class="section-heading">Everything the on-call needs.</h2>
+          <p class="section-sub">From the first alert to the signed-off post-mortem, the tool handles the workflow so the team can focus on the fix.</p>
+        </div>
+
+        <div class="features-grid">
+
+          <div class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon icon-p1">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <circle cx="9" cy="9" r="7.5"/>
+                  <path d="M9 5.5V9M9 12h.01"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-title">SLA Tracking</div>
+            <p class="feature-desc">Live countdown timers per severity — P1 through P4 — that turn red the moment a resolution window is breached.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon icon-accent">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="14" height="12" rx="2"/>
+                  <path d="M5 7h8M5 10h5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-title">Real-Time Dashboard</div>
+            <p class="feature-desc">Server-Sent Events push updates to every connected browser without polling. The dashboard stays live without a refresh.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon icon-p2">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 13.5C3 11.5 4.5 10 6.5 10h5c2 0 3.5 1.5 3.5 3.5V15H3v-1.5z"/>
+                  <circle cx="9" cy="5.5" r="2.5"/>
+                  <path d="M13 8.5c1.1.5 2 1.7 2 3"/>
+                  <path d="M5 8.5C3.9 9 3 10.2 3 11.5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-title">Slack Notifications</div>
+            <p class="feature-desc">Block Kit messages sent to your channel on creation, resolution, and escalation via Incoming Webhooks — no bot token required.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon icon-accent">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="2.5" width="13" height="13" rx="2"/>
+                  <path d="M6 9h6M9 6v6"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-title">Jira Integration</div>
+            <p class="feature-desc">A linked Jira issue is created automatically when an incident opens. Priority maps to severity — Highest for P1, down to Low for P4.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon icon-p3">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h10v2H4zM4 8h7M4 11h5M4 14h3"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-title">Post-Mortem Generator</div>
+            <p class="feature-desc">One click produces a Markdown post-mortem template with the incident's metadata, full timeline, and structured sections ready to fill in.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-row">
+              <div class="feature-icon icon-accent">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 2v14M2 9h14"/>
+                  <circle cx="9" cy="9" r="7"/>
+                </svg>
+              </div>
+            </div>
+            <div class="feature-title">Inbound Webhook</div>
+            <p class="feature-desc">Any tool that can POST JSON can create an incident. The integration surface for Datadog, PagerDuty, custom scripts, and future tools in the suite.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Screenshots ──────────────────────────────────────── -->
+    <section class="section" id="screenshots">
+      <div class="container">
+        <div class="screenshots-header">
+          <p class="section-label">Interface</p>
+          <h2 class="section-heading">Built to be used under pressure.</h2>
+          <p class="section-sub">A dashboard that communicates state at a glance — not one that needs to be read.</p>
+        </div>
+
+        <div class="screenshots-grid">
+
+          <figure class="screenshot-item">
+            <div class="screenshot-placeholder">
+              <div class="screenshot-inner">
+                <div class="screenshot-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="16" height="16" rx="2"/>
+                    <path d="M2 7h16"/>
+                    <path d="M7 2v5"/>
+                  </svg>
+                </div>
+                <div class="screenshot-label">Dashboard View</div>
+                <div class="screenshot-hint">screenshot · coming soon</div>
+              </div>
+            </div>
+            <figcaption class="screenshot-caption">
+              The main dashboard — incident cards with live SLA countdowns, metrics bar showing open P1s and breach count, search and severity filters.
+            </figcaption>
+          </figure>
+
+          <figure class="screenshot-item">
+            <div class="screenshot-placeholder">
+              <div class="screenshot-inner">
+                <div class="screenshot-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h12v12H4z" rx="2"/>
+                    <path d="M4 9h12M8 4v5"/>
+                  </svg>
+                </div>
+                <div class="screenshot-label">Incident Detail</div>
+                <div class="screenshot-hint">screenshot · coming soon</div>
+              </div>
+            </div>
+            <figcaption class="screenshot-caption">
+              The incident detail view — metadata, inline status and severity editing, full audit timeline, note-taking, and one-click post-mortem generation.
+            </figcaption>
+          </figure>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Quick Start ──────────────────────────────────────── -->
+    <section class="section" id="quickstart">
+      <div class="container quickstart-inner">
+
+        <div class="quickstart-text">
+          <p class="section-label">Quick Start</p>
+          <h2 class="section-heading">Up in under a minute.</h2>
+          <p class="section-sub">Clone, install, and run. The SQLite database is created automatically on first start — no setup required.</p>
+          <br>
+          <div class="quickstart-note">
+            <p><strong>Integrations are optional.</strong> The app runs fully without Slack or Jira configured. Add credentials in the Settings page at any time — no restart needed.</p>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-dot code-dot-red"></span>
+            <span class="code-dot code-dot-yellow"></span>
+            <span class="code-dot code-dot-green"></span>
+          </div>
+          <div class="code-body">
+            <code><span class="code-comment"># Clone and install</span>
+<span class="code-cmd">git</span> <span class="code-arg">clone</span> <span class="code-str">https://github.com/brianturner005/Incident_Response.git</span>
+<span class="code-cmd">cd</span> Incident_Response
+<span class="code-cmd">npm</span> <span class="code-arg">install</span>
+
+<span class="code-comment"># Start in development</span>
+<span class="code-cmd">npm</span> <span class="code-arg">run dev</span>
+
+<span class="code-comment"># Or build for production</span>
+<span class="code-cmd">npm</span> <span class="code-arg">run build</span>
+<span class="code-cmd">npm</span> <span class="code-arg">start</span></code>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Stack ────────────────────────────────────────────── -->
+    <section class="section stack-section">
+      <div class="container">
+        <p class="section-label">Stack</p>
+        <h2 class="section-heading">Built with the right tools for the job.</h2>
+        <div class="stack-chips">
+          <span class="stack-chip"><span class="chip-dot"></span>Node.js 22</span>
+          <span class="stack-chip"><span class="chip-dot"></span>TypeScript</span>
+          <span class="stack-chip"><span class="chip-dot"></span>Express 5</span>
+          <span class="stack-chip"><span class="chip-dot"></span>React 19</span>
+          <span class="stack-chip"><span class="chip-dot"></span>Vite 6</span>
+          <span class="stack-chip"><span class="chip-dot"></span>Tailwind CSS v4</span>
+          <span class="stack-chip"><span class="chip-dot"></span>SQLite (WAL mode)</span>
+          <span class="stack-chip"><span class="chip-dot"></span>Server-Sent Events</span>
+          <span class="stack-chip"><span class="chip-dot"></span>Slack Incoming Webhooks</span>
+          <span class="stack-chip"><span class="chip-dot"></span>Jira REST API v3</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────── -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-wordmark">Incident Response</span>
+        <span class="footer-sep">·</span>
+        <span class="footer-meta">MIT License</span>
+        <span class="footer-sep">·</span>
+        <span class="footer-meta">Brian Turner</span>
+      </div>
+      <a href="https://github.com/brianturner005/Incident_Response" target="_blank" rel="noopener" class="footer-link">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="currentColor">
+          <path d="M7.5 0C3.36 0 0 3.36 0 7.5c0 3.31 2.15 6.12 5.13 7.11.37.07.51-.16.51-.36v-1.26c-2.09.45-2.53-.99-2.53-.99-.34-.87-.84-1.1-.84-1.1-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.67 1.15 1.77.82 2.2.63.07-.49.26-.82.48-1.01-1.67-.19-3.42-.83-3.42-3.71 0-.82.29-1.49.78-2.01-.08-.19-.34-.95.07-1.99 0 0 .64-.2 2.09.78A7.29 7.29 0 017.5 3.8c.65 0 1.3.09 1.91.26 1.45-.98 2.09-.78 2.09-.78.41 1.04.15 1.8.07 1.99.49.52.78 1.19.78 2.01 0 2.89-1.76 3.52-3.43 3.71.27.23.51.69.51 1.39v2.06c0 .2.14.43.51.36C12.85 13.62 15 10.81 15 7.5 15 3.36 11.64 0 7.5 0z"/>
+        </svg>
+        brianturner005/Incident_Response
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // ── Theme Toggle ─────────────────────────────────────────
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+
+    function getSystemTheme() {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    let currentTheme = localStorage.getItem('theme') || getSystemTheme();
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      icon.textContent = theme === 'dark' ? '○' : '●';
+      localStorage.setItem('theme', theme);
+      currentTheme = theme;
+    }
+
+    applyTheme(currentTheme);
+
+    btn.addEventListener('click', () => {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+      if (!localStorage.getItem('theme')) {
+        applyTheme(e.matches ? 'dark' : 'light');
+      }
+    });
+
+    // ── Live Mockup Timers ────────────────────────────────────
+    const pageLoadTime = Date.now();
+
+    // P1 incident: opened 12m 47s ago, 60-minute SLA
+    const P1_ELAPSED_AT_LOAD = (12 * 60 + 47) * 1000;
+    const P1_SLA_MS = 60 * 60 * 1000;
+
+    // P2 incident: opened 47m ago, 4-hour SLA
+    const P2_ELAPSED_AT_LOAD = 47 * 60 * 1000;
+    const P2_SLA_MS = 4 * 60 * 60 * 1000;
+
+    function fmt(ms) {
+      const s = Math.floor(ms / 1000);
+      const m = Math.floor(s / 60);
+      const h = Math.floor(m / 60);
+      if (h > 0) return h + 'h ' + (m % 60) + 'm';
+      return m + 'm ' + String(s % 60).padStart(2, '0') + 's';
+    }
+
+    function updateTimer(el, remaining) {
+      const text = remaining > 0 ? fmt(remaining) + ' remaining' : 'SLA breached';
+      const nodes = el.childNodes;
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        if (nodes[i].nodeType === 3) { nodes[i].textContent = ' ' + text; break; }
+      }
+    }
+
+    function tick() {
+      const elapsed = Date.now() - pageLoadTime;
+
+      const p1Remaining = P1_SLA_MS - P1_ELAPSED_AT_LOAD - elapsed;
+      const p1El = document.getElementById('mock-p1-timer');
+      if (p1El) {
+        updateTimer(p1El, p1Remaining);
+        if (p1Remaining <= 0) {
+          document.getElementById('mock-breach-count').textContent = '1';
+        }
+      }
+
+      const p2Remaining = P2_SLA_MS - P2_ELAPSED_AT_LOAD - elapsed;
+      const p2El = document.getElementById('mock-p2-timer');
+      if (p2El) updateTimer(p2El, p2Remaining);
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+
+</body>
+</html>
